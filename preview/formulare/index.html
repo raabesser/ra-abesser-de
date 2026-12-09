@@ -160,6 +160,7 @@ section.kanzlei .ok{color:#1d6b35;font-size:14px;min-height:20px;margin:0 0 10px
 .docs .office .bx{display:inline-block;width:8pt;height:8pt;border:.6pt solid #000;vertical-align:-1pt;margin:0 2pt 0 4pt}
 .docs .doc h3{font-size:12.5pt;text-align:center;margin:4pt 0 16pt;text-decoration:underline}
 .docs .doc h3.plain{text-decoration:none;line-height:1.35}
+.docs .doc h3.t1{font-size:11pt;font-weight:400}
 .docs table.rows{width:100%;border-collapse:collapse;margin-bottom:8pt}
 .docs table.rows td{padding:5pt 0 2pt;vertical-align:bottom}
 .docs table.rows td.k{width:42%;white-space:nowrap;padding-right:8pt}
@@ -839,7 +840,7 @@ section.kanzlei .ok{color:#1d6b35;font-size:14px;min-height:20px;margin:0 0 10px
     return '<div class="doc">'+letterhead()+
     '<div class="office">Kanzlei: Aktenz. ________ / ____ &nbsp;RG:'+
       RG_ORDER.map(function(k){ return '<span class="bx" style="text-align:center;line-height:7pt;font-size:7pt">'+(v.rg===k?"✕":"")+'</span>'+RG[k].box; }).join(" ")+'</div>'+
-    '<h3>Mandanten-Aufnahmebogen / Mandanteninformation</h3>'+
+    '<h3 class="t1">Mandanten-Aufnahmebogen / Mandanteninformation</h3>'+
     '<table class="rows">'+
       row("Vor- u. Nachname:", (v.vorname+" "+v.nachname).trim())+
       row("Geburtsdatum:", dmy(v.geburt))+

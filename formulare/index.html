@@ -155,6 +155,11 @@ section.kanzlei .ok{color:#1d6b35;font-size:14px;min-height:20px;margin:0 0 10px
 .docs .office .bx{display:inline-block;width:8pt;height:8pt;border:.6pt solid #000;vertical-align:-1pt;margin:0 2pt 0 4pt}
 .docs .doc h3{font-size:12.5pt;text-align:center;margin:4pt 0 16pt;text-decoration:underline}
 .docs .doc h3.plain{text-decoration:none;line-height:1.35}
+.docs .doc h3.t1{font-size:11pt;font-weight:400}
+/* Handaktenvorblatt (Kopf des Aufnahmebogens, nur Kanzlei, Wunsch Tobias 9. 12.) */
+.docs .doc h3.hv{text-decoration:none;margin:0 0 2pt}
+.docs .doc h3.hv small{font-size:8pt;font-weight:400}
+.docs table.rows.hv{margin-bottom:16pt}
 .docs table.rows{width:100%;border-collapse:collapse;margin-bottom:8pt}
 .docs table.rows td{padding:5pt 0 2pt;vertical-align:bottom}
 .docs table.rows td.k{width:42%;white-space:nowrap;padding-right:8pt}
@@ -490,7 +495,7 @@ section.kanzlei .ok{color:#1d6b35;font-size:14px;min-height:20px;margin:0 0 10px
       "Empfangnahme von Geldern, Sicherheitsleistungen, Kosten und notwendigen Auslagen, die von der Justizkasse oder anderen Stellen zu erstatten sind.",
       "Übertragung der Vollmacht ganz oder teilweise auf andere (Untervollmacht)."] }
   };
-  var RG_ORDER=["sold","wdr","beam","disz","straf","richt","oed"];   /* Kästchen im Aufnahmebogen */
+  var RG_ORDER=["sold","wdr","beam","disz","straf","richt","oed"];   /* (früher Kästchen im Aufnahmebogen, gestrichen 9. 12. auf Wunsch Tobias) */
   var VM_ORDER=["sold","wdr","beam","disz","straf"];                   /* Rechtsgebiete mit Vollmacht */
   function rgOptions(){ return '<option value="">Bitte wählen</option>'+VM_ORDER.map(function(k){return '<option value="'+k+'">'+RG[k].name+'</option>';}).join(""); }
   document.getElementById("rgsel").innerHTML=rgOptions();
@@ -831,9 +836,9 @@ section.kanzlei .ok{color:#1d6b35;font-size:14px;min-height:20px;margin:0 0 10px
 
   function doc1(v){
     return '<div class="doc">'+letterhead()+
-    '<div class="office">Kanzlei: Aktenz. ________ / ____ &nbsp;RG:'+
-      RG_ORDER.map(function(k){ return '<span class="bx" style="text-align:center;line-height:7pt;font-size:7pt">'+(v.rg===k?"✕":"")+'</span>'+RG[k].box; }).join(" ")+'</div>'+
-    '<h3>Mandanten-Aufnahmebogen / Mandanteninformation</h3>'+
+    '<h3 class="hv">Handaktenvorblatt <small>(von der Kanzlei auszufüllen)</small></h3>'+
+    '<table class="rows hv">'+row("Mandatsbezeichnung:","")+row("AktenZ.:","")+'</table>'+
+    '<h3 class="t1">Mandanten-Aufnahmebogen / Mandanteninformation</h3>'+
     '<table class="rows">'+
       row("Vor- u. Nachname:", (v.vorname+" "+v.nachname).trim())+
       row("Geburtsdatum:", dmy(v.geburt))+

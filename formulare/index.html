@@ -837,7 +837,8 @@ section.kanzlei .ok{color:#1d6b35;font-size:14px;min-height:20px;margin:0 0 10px
   function doc1(v){
     return '<div class="doc">'+letterhead()+
     '<h3 class="hv">Handaktenvorblatt <small>(von der Kanzlei auszufüllen)</small></h3>'+
-    '<table class="rows hv">'+row("Mandatsbezeichnung:","")+row("AktenZ.:","")+'</table>'+
+    '<table class="rows hv"><tr><td class="k">Mandatsbezeichnung:</td><td class="v" data-ff="Mandatsbezeichnung">&nbsp;</td></tr>'+
+      '<tr><td class="k">AktenZ.:</td><td class="v" data-ff="AktenZ">&nbsp;</td></tr></table>'+
     '<h3 class="t1">Mandanten-Aufnahmebogen / Mandanteninformation</h3>'+
     '<table class="rows">'+
       row("Vor- u. Nachname:", (v.vorname+" "+v.nachname).trim())+
@@ -1178,7 +1179,7 @@ section.kanzlei .ok{color:#1d6b35;font-size:14px;min-height:20px;margin:0 0 10px
   var SITEKEY="0x4AAAAAAF41vy0mR_0UU8DL", lastPdf=null, lastPdfName="";
   function loadScript(src){ return new Promise(function(ok,no){ var t=document.createElement("script"); t.src=src; t.async=true; t.onload=ok; t.onerror=function(){no(new Error("load "+src));}; document.head.appendChild(t); }); }
   var libsP=null;
-  function libs(){ if(!libsP) libsP=Promise.all([loadScript("lib/jspdf.umd.min.js"),loadScript("lib/html2canvas.min.js")]).catch(function(e){libsP=null;throw e;}); return libsP; }
+  function libs(){ if(!libsP) libsP=Promise.all([loadScript("lib/jspdf.umd.min.js"),loadScript("lib/html2canvas.min.js"),loadScript("lib/pdf-lib.min.js")]).catch(function(e){libsP=null;throw e;}); return libsP; }
 
   /* Turnstile (Spamschutz) erst beim Senden laden */
   var tsP=null, tsWidget=null, tsToken=null, tsWait=null;
@@ -1208,12 +1209,15 @@ section.kanzlei .ok{color:#1d6b35;font-size:14px;min-height:20px;margin:0 0 10px
     wrap.innerHTML=build();
     var docs=Array.prototype.slice.call(wrap.querySelectorAll(".doc"));
     var pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",compress:true}), first=true;
+    var fields=[], page=0;
     var chain=Promise.resolve();
     docs.forEach(function(d){
       chain=chain.then(function(){
         return html2canvas(d,{scale:2,backgroundColor:"#ffffff",logging:false,useCORS:true}).then(function(cv){
           var top=d.getBoundingClientRect().top, H=d.scrollHeight, sc=cv.height/H;
           var atoms=Array.prototype.slice.call(d.querySelectorAll("p,li,tr,h3,h4,.sig,.block,.line,.office,.lh,.zbox,.esig")).map(function(e){var r=e.getBoundingClientRect();return [r.top-top,r.bottom-top];});
+          /* Ausfüllbare PDF-Felder (Handaktenvorblatt: Mandatsbezeichnung, AktenZ.) */
+          var ffs=Array.prototype.slice.call(d.querySelectorAll("[data-ff]")).map(function(e){var r=e.getBoundingClientRect();return {n:e.getAttribute("data-ff"),t:r.top-top,b:r.bottom-top,l:r.left-d.getBoundingClientRect().left,w:r.width};});
           var heads=Array.prototype.slice.call(d.querySelectorAll("h3,h4")).map(function(e){var r=e.getBoundingClientRect();return r.top-top;});
           var start=0;
           while(start<H-2){
@@ -1230,12 +1234,34 @@ section.kanzlei .ok{color:#1d6b35;font-size:14px;min-height:20px;margin:0 0 10px
             g.drawImage(cv,0,Math.round(start*sc),cv.width,c.height,0,0,cv.width,c.height);
             if(!first) pdf.addPage(); first=false;
             pdf.addImage(c.toDataURL("image/jpeg",0.82),"JPEG",22,16,168,(end-start)*168/PX_W);
+            ffs.forEach(function(f){ if(f.t>=start && f.b<=end) fields.push({n:f.n,p:page,x:22+f.l*168/PX_W,y:16+(f.t-start)*168/PX_W,w:f.w*168/PX_W,h:(f.b-f.t)*168/PX_W}); });
+            page++;
             start=end;
           }
         });
       });
     });
-    return chain.then(function(){ wrap.innerHTML=""; return pdf.output("blob"); });
+    return chain.then(function(){ wrap.innerHTML=""; return fields.length && window.PDFLib ? addFields(pdf.output("arraybuffer"),fields) : pdf.output("blob"); });
+  }
+  /* Ausfüllbare Felder (Handaktenvorblatt) mit pdf-lib ins fertige PDF setzen; Maße in mm von oben links */
+  function addFields(buf,fields){
+    var L=window.PDFLib, k=72/25.4;
+    return L.PDFDocument.load(buf).then(function(doc){
+      return doc.embedFont(L.StandardFonts.Helvetica).then(function(font){
+        var form=doc.getForm(), pages=doc.getPages(), list=[];
+        fields.forEach(function(f){
+          var pg=pages[f.p], H=pg.getHeight(), tf=form.createTextField(f.n);
+          tf.addToPage(pg,{x:f.x*k, y:H-(f.y+f.h-0.6)*k, width:f.w*k, height:(f.h-1.2)*k, borderWidth:0, font:font});
+          list.push(tf);
+        });
+        form.updateFieldAppearances(font);
+        /* Schrift für PDF-Programme hinterlegen (Helvetica 10 pt wie der übrige Bogen) */
+        form.acroForm.dict.set(L.PDFName.of("DR"), doc.context.obj({Font:{Helv:font.ref}}));
+        form.acroForm.dict.set(L.PDFName.of("DA"), L.PDFString.of("/Helv 10 Tf 0 g"));
+        list.forEach(function(tf){ tf.acroField.setDefaultAppearance("/Helv 10 Tf 0 g"); });
+        return doc.save({updateFieldAppearances:false});
+      });
+    }).then(function(bytes){ return new Blob([bytes],{type:"application/pdf"}); });
   }
   function blobB64(b){ return new Promise(function(ok,no){ var r=new FileReader(); r.onload=function(){ok(String(r.result).split(",")[1]||"");}; r.onerror=function(){no(r.error);}; r.readAsDataURL(b); }); }
   function savePdf(){

@@ -78,6 +78,7 @@ Wer gerade woran arbeitet (Claude trägt ein und aus). Format: Seite/Thema – w
 - [x] **Claude:** In der Vorschau (13. 11.): fünf weitere Vergütungsvereinbarungen nach Tobias' Mustern – Strafrecht Beamte, Strafrecht Soldaten, Strafrecht Zeugenbeistand, WBO, Wehrdisziplinarrecht; Kanzlei-Bereich mit Auswahlliste.
 - [x] **Tobias:** Freigabe 13. 11.: alle sieben Vergütungsvereinbarungen (inkl. „Deutsche Bahn / ICE erster Klasse“, Unterkunft) – auf der echten Website veröffentlicht. Gegenstandswert bleibt ohne Auslagenregelung.
 - [x] **Tobias:** Aufnahmebogen dient jetzt zugleich als Handaktenvorblatt (Kopf mit Mandatsbezeichnung und AktenZ., Überschrift kleiner/nicht fett, Zeile Aktenz./Rechtsgebiete gestrichen) – freigegeben und veröffentlicht (9. 12.).
+- [x] **Claude:** Im versandten PDF sind „Mandatsbezeichnung“ und „AktenZ.“ am Computer ausfüllbar – freigegeben und veröffentlicht (9. 12.).
 - [ ] **Tobias:** Einmal echten Versand testen (https://ra-abesser.de/formulare/ mit eigenen Testdaten ausfüllen, unterschreiben, senden) und prüfen, ob E-Mail mit PDF ankommt.
 
 ## 8. Videoberatung anfragen und Termin bestätigen

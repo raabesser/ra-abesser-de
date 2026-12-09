@@ -161,6 +161,10 @@ section.kanzlei .ok{color:#1d6b35;font-size:14px;min-height:20px;margin:0 0 10px
 .docs .doc h3{font-size:12.5pt;text-align:center;margin:4pt 0 16pt;text-decoration:underline}
 .docs .doc h3.plain{text-decoration:none;line-height:1.35}
 .docs .doc h3.t1{font-size:11pt;font-weight:400}
+/* Handaktenvorblatt (Kopf des Aufnahmebogens, nur Kanzlei, Wunsch Tobias 9. 12.) */
+.docs .doc h3.hv{text-decoration:none;margin:0 0 2pt}
+.docs .doc h3.hv small{font-size:8pt;font-weight:400}
+.docs table.rows.hv{margin-bottom:16pt}
 .docs table.rows{width:100%;border-collapse:collapse;margin-bottom:8pt}
 .docs table.rows td{padding:5pt 0 2pt;vertical-align:bottom}
 .docs table.rows td.k{width:42%;white-space:nowrap;padding-right:8pt}
@@ -838,6 +842,8 @@ section.kanzlei .ok{color:#1d6b35;font-size:14px;min-height:20px;margin:0 0 10px
 
   function doc1(v){
     return '<div class="doc">'+letterhead()+
+    '<h3 class="hv">Handaktenvorblatt <small>(von der Kanzlei auszufüllen)</small></h3>'+
+    '<table class="rows hv">'+row("Mandatsbezeichnung:","")+row("AktenZ.:","")+'</table>'+
     '<h3 class="t1">Mandanten-Aufnahmebogen / Mandanteninformation</h3>'+
     '<table class="rows">'+
       row("Vor- u. Nachname:", (v.vorname+" "+v.nachname).trim())+

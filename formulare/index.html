@@ -202,6 +202,14 @@ section.kanzlei .ok{color:#1d6b35;font-size:14px;min-height:20px;margin:0 0 10px
 .docs .sig .l.si img{max-height:52pt;max-width:100%;margin-bottom:-6pt}
 .docs .esig{font-size:7.5pt;margin-top:6pt;color:#333}
 .docs .keep{page-break-inside:avoid;break-inside:avoid}
+/* Formulare 2–4 und Vergütungsvereinbarungen: jeweils genau eine A4-Seite (Wunsch Tobias, 10. 12.; notfalls verkleinert, siehe fitA4).
+   Nur der Aufnahmebogen mit Handaktenvorblatt darf mehrseitig sein. */
+.docs .doc.one{page-break-inside:avoid;break-inside:avoid}
+.docs .doc.vm h3{margin-bottom:10pt}
+.docs .doc.vm .body p{margin-bottom:6pt}
+.docs .doc.vm .body p.tight{margin-bottom:3pt}
+.docs .doc.vm ol.vm li{margin-bottom:1.5pt}
+.docs .doc.vm .sig{margin-top:24pt}
 .docs .zbox{float:right;border:.8pt solid #000;padding:4pt 9pt;font-size:8.5pt;text-align:center;margin:-4pt 0 6pt 10pt}
 .docs ol.vm{margin:0 0 6pt;padding-left:17pt}
 .docs ol.vm li{margin-bottom:2.5pt}
@@ -699,7 +707,7 @@ section.kanzlei .ok{color:#1d6b35;font-size:14px;min-height:20px;margin:0 0 10px
   function textVV(v,screen){ return VV ? VV.def.text(VV.f, VV.m, fxf(!!screen)) : ""; }
   function docVV(o){
     o=o||VV; var m=o.m, cap=esc([m.amt,m.name].filter(Boolean).join(" "))||"Vor- und Nachname";
-    return '<div class="doc sv">'+letterhead()+'<div class="body">'+o.def.text(o.f, o.m, fxf(false))+'</div>'+sigHand(cap)+'</div>';
+    return '<div class="doc sv one">'+letterhead()+'<div class="body">'+o.def.text(o.f, o.m, fxf(false))+'</div>'+sigHand(cap)+'</div>';
   }
   /* Unterschriftsblock zum Unterschreiben von Hand: Ort und Datum leer */
   function sigHand(cap){
@@ -867,7 +875,7 @@ section.kanzlei .ok{color:#1d6b35;font-size:14px;min-height:20px;margin:0 0 10px
   }
 
   function doc2(v){
-    return '<div class="doc">'+letterhead()+
+    return '<div class="doc one">'+letterhead()+
     '<h3 class="plain">Erklärung über die Befreiung von der anwaltlichen Schweigepflicht<br>bei E-Mail-Korrespondenz</h3>'+
     '<div class="body">'+text2(v)+'</div>'+
     sig(v,"Unterschrift",2)+
@@ -886,7 +894,7 @@ section.kanzlei .ok{color:#1d6b35;font-size:14px;min-height:20px;margin:0 0 10px
   }
 
   function doc3(v){
-    return '<div class="doc">'+letterhead()+
+    return '<div class="doc one">'+letterhead()+
     '<h3 class="plain">Erklärung zur Dokumentenaushändigung / -aufbewahrung sowie<br>zur elektronischen Aufbewahrung und Speicherung von Handakten</h3>'+
     '<div class="body">'+text3(v)+'</div>'+
     sig(v,"Unterschrift",3)+
@@ -913,31 +921,31 @@ section.kanzlei .ok{color:#1d6b35;font-size:14px;min-height:20px;margin:0 0 10px
   }
   function doc4(v){
     var name=fv(v,"4","name");
-    return '<div class="doc">'+letterhead()+
+    return '<div class="doc one vm">'+letterhead()+
     '<h3 class="plain">Vollmacht</h3>'+
     '<div class="body">'+text4(v)+'</div>'+
     sig(v,(esc(name)||"Vor- und Nachname")+" als Mandantschaft",4)+
     '</div>';
   }
 
-  /* Vergütungsvereinbarung auf genau eine A4-Seite bringen: Höhe in Druckbreite (168 mm) messen
-     und bei Bedarf verkleinern (nutzbare Höhe 265 mm laut @page, mit kleiner Reserve) */
+  /* Einseitige Formulare (2–4, Vergütungsvereinbarungen) auf genau eine A4-Seite bringen: Höhe in Druckbreite
+     (168 mm) messen und bei Bedarf verkleinern (nutzbare Höhe 265 mm laut @page; 10 mm Reserve für Browser-Unterschiede) */
   function fitA4(html){
     var box=document.getElementById("fitbox");
     if(!box){ box=document.createElement("div"); box.id="fitbox"; box.className="docs"; document.body.appendChild(box); }
     box.innerHTML=html;
-    var d=box.firstChild, mm=96/25.4, avail=262*mm, h=d.scrollHeight;
+    var d=box.firstChild, mm=96/25.4, avail=255*mm, h=d.scrollHeight;
     box.innerHTML="";
     if(!h || h<=avail) return html;
     var z=Math.max(0.6, Math.floor(avail/h*1000)/1000);
-    return html.replace('<div class="doc sv">','<div class="doc sv" style="zoom:'+z+'">');
+    return html.replace(/^<div class="doc([^"]*)">/,'<div class="doc$1" style="zoom:'+z+'">');
   }
   function build(){
     var v=vals(), h="";
     if(document.getElementById("d1").checked) h+=doc1(v);
-    if(document.getElementById("d2").checked) h+=doc2(v);
-    if(document.getElementById("d3").checked) h+=doc3(v);
-    if(document.getElementById("d4").checked) h+=doc4(v);
+    if(document.getElementById("d2").checked) h+=fitA4(doc2(v));
+    if(document.getElementById("d3").checked) h+=fitA4(doc3(v));
+    if(document.getElementById("d4").checked) h+=fitA4(doc4(v));
     if(VV && document.getElementById("d5").checked) h+=fitA4(docVV());
     document.getElementById("print").innerHTML=h;
     return h;
@@ -1206,7 +1214,7 @@ section.kanzlei .ok{color:#1d6b35;font-size:14px;min-height:20px;margin:0 0 10px
   var PX_W=635, PX_H=Math.floor(265*96/25.4);   /* Inhaltsbreite 168 mm, Seitenhöhe 265 mm */
   function makePdf(){
     var wrap=document.getElementById("pdfwrap");
-    wrap.innerHTML=build();
+    wrap.innerHTML=build().replace(/ style="zoom:[^"]*"/g,"");
     var docs=Array.prototype.slice.call(wrap.querySelectorAll(".doc"));
     var pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",compress:true}), first=true;
     var fields=[], page=0;
@@ -1219,6 +1227,14 @@ section.kanzlei .ok{color:#1d6b35;font-size:14px;min-height:20px;margin:0 0 10px
           /* Ausfüllbare PDF-Felder (Handaktenvorblatt: Mandatsbezeichnung, AktenZ.) */
           var ffs=Array.prototype.slice.call(d.querySelectorAll("[data-ff]")).map(function(e){var r=e.getBoundingClientRect();return {n:e.getAttribute("data-ff"),t:r.top-top,b:r.bottom-top,l:r.left-d.getBoundingClientRect().left,w:r.width};});
           var heads=Array.prototype.slice.call(d.querySelectorAll("h3,h4")).map(function(e){var r=e.getBoundingClientRect();return r.top-top;});
+          /* Einseitige Formulare nie teilen: als Ganzes auf eine Seite, notfalls verkleinert */
+          if(d.classList.contains("one")){
+            var f1=Math.min(1,PX_H/H), mmpx=168/PX_W*f1;
+            if(!first) pdf.addPage(); first=false;
+            pdf.addImage(cv.toDataURL("image/jpeg",0.82),"JPEG",22,16,168*f1,H*mmpx);
+            page++;
+            return;
+          }
           var start=0;
           while(start<H-2){
             var end=Math.min(H,start+PX_H);

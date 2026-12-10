@@ -80,7 +80,7 @@ Wer gerade woran arbeitet (Claude trägt ein und aus). Format: Seite/Thema – w
 - [x] **Tobias:** Aufnahmebogen dient jetzt zugleich als Handaktenvorblatt (Kopf mit Mandatsbezeichnung und AktenZ., Überschrift kleiner/nicht fett, Zeile Aktenz./Rechtsgebiete gestrichen) – freigegeben und veröffentlicht (9. 12.).
 - [x] **Claude:** Im versandten PDF sind „Mandatsbezeichnung“ und „AktenZ.“ am Computer ausfüllbar – freigegeben und veröffentlicht (9. 12.).
 - [x] **Claude:** In der Vorschau (10. 12., Wunsch Tobias): Alle Mandantenformulare außer dem Handaktenvorblatt passen beim Drucken und im versandten PDF auf genau eine A4-Seite – insbesondere die Vollmacht (etwas kompakter gesetzt; bei sehr langem Gegenstand wird sie leicht verkleinert statt geteilt).
-- [ ] **Tobias:** Vorschau prüfen (https://ra-abesser.de/preview/formulare/) und für die echte Website freigeben.
+- [x] **Tobias:** Freigabe 10. 12.: Formulare 2–4 (v. a. Vollmacht) auf je eine A4-Seite – auf der echten Website veröffentlicht.
 - [ ] **Tobias:** Einmal echten Versand testen (https://ra-abesser.de/formulare/ mit eigenen Testdaten ausfüllen, unterschreiben, senden) und prüfen, ob E-Mail mit PDF ankommt.
 
 ## 8. Videoberatung anfragen und Termin bestätigen
